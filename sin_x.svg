@@ -1,0 +1,240 @@
+<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg" onload="generateGraph()">
+  <!-- определение переменных с помощью JavaScript -->
+  <script type="text/javascript">
+    <![CDATA[
+      var points = [];
+      var step = Math.PI / 360;
+
+      var startX = -Math.PI;
+      var endX = 2 * Math.PI;
+      var gridStepX = Math.PI / 2;
+	  var mulX = 60;
+      var ofsXLab = 17;
+	  
+	  var startY = -2;
+	  var endY = 2;
+      var gridStepY = 1;
+	  var mulY = 90;
+      var ofsYLab = 6;
+
+	  var arrowW = 15;
+	  var arrowH = 4;
+	  var arrowSpace = 8;
+	  notchSize = 5;
+
+      var axisColor = "#ffaaaa";
+	  var funcColor = "#55aa55";
+      function generateGraph() {
+        // Создание графика функции sin(x)
+        for (var x = startX; x <= endX; x += step) {
+          var y = Math.sin(x);
+          points.push([x * mulX, -y * mulY]);
+        }
+
+        // Отображение графика функции sin(x)
+        var polyline = document.getElementById('graph');
+        var pointsString = points.map(function(point) {
+          return point.join(',');
+        }).join(' ');
+        polyline.setAttribute('points', pointsString);
+
+        // Создание координатной сетки
+        var gridX = document.getElementById('gridX');
+        for (var vy = gridStepY; vy <= Math.max(Math.abs(startY), Math.abs(endY)); vy +=gridStepY) {
+  		  for (var zy = 0; zy <= 1; zy += 1) {
+		    //горизонтальные линии сетки
+            var lineX = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            lineX.setAttribute('x1', startX * mulX);
+            lineX.setAttribute('x2', endX * mulX);
+			if (zy === 0) {
+              lineX.setAttribute('y1', -vy * mulY);
+              lineX.setAttribute('y2', -vy * mulY);
+			} else {
+              lineX.setAttribute('y1', vy * mulY);
+              lineX.setAttribute('y2', vy * mulY);
+			}
+            gridX.appendChild(lineX);
+          
+  		    //засечки на оси Y
+            var lineX = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            lineX.setAttribute('x1', -notchSize);
+            lineX.setAttribute('x2', notchSize);
+			if (zy === 0) {
+              lineX.setAttribute('y1', -vy * mulY);
+              lineX.setAttribute('y2', -vy * mulY);
+			} else {
+              lineX.setAttribute('y1', vy * mulY);
+              lineX.setAttribute('y2', vy * mulY);
+			}
+		    lineX.setAttribute('stroke-dasharray', '0');
+		    lineX.setAttribute('stroke-width', '2');
+		    lineX.setAttribute('stroke', axisColor);
+            gridX.appendChild(lineX);
+          
+ 		    //подписи у засечек на оси Y
+            var labelY = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            labelY.setAttribute('x', -ofsYLab);
+			if (zy === 0) {
+              labelY.setAttribute('y', -vy * mulY + 4);
+			} else {
+              labelY.setAttribute('y', vy * mulY + 4);
+			}
+            labelY.setAttribute('text-anchor', 'end');
+            labelY.setAttribute('font-size', '14');
+		    labelY.setAttribute('stroke', axisColor);
+ 	        
+			if (zy === 0) {
+			  labelY.textContent = vy.toFixed(0);
+			} else {
+			  labelY.textContent = -vy.toFixed(0);
+            }		    
+            gridX.appendChild(labelY);
+		  }
+        }
+
+		//вертикальные линии сетки
+        var gridY = document.getElementById('gridY');
+        for (var vx = startX; vx <= endX; vx += gridStepX) {
+          var lineY = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          lineY.setAttribute('x1', vx * mulX);
+          lineY.setAttribute('y1', startY * mulY);
+          lineY.setAttribute('x2', vx * mulX);
+          lineY.setAttribute('y2', endY * mulY);
+          gridY.appendChild(lineY);
+		  
+  		  if (vx != 0) {
+		    //засечки на оси X
+            var lineY = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            lineY.setAttribute('x1', vx * mulX);
+            lineY.setAttribute('y1', -notchSize);
+            lineY.setAttribute('x2', vx * mulX);
+            lineY.setAttribute('y2', notchSize);
+		    lineY.setAttribute('stroke-dasharray', '0');
+		    lineY.setAttribute('stroke-width', '2');
+		    lineY.setAttribute('stroke', axisColor);
+            gridY.appendChild(lineY);
+          }
+
+ 		  //подписи у засечек на оси X
+          var labelX = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          if (vx === 0) {
+		    labelX.setAttribute('x', -ofsYLab - 4);
+		  } else {
+		    labelX.setAttribute('x', vx * mulX);
+		  }
+          labelX.setAttribute('y', ofsXLab);
+          labelX.setAttribute('text-anchor', 'middle');
+          labelX.setAttribute('font-size', '14');
+		  labelX.setAttribute('stroke', axisColor);
+		  switch (vx) {
+		    case -Math.PI: 
+			  labelX.textContent = "-π";
+			  break;
+		    case -Math.PI / 2: 
+			  labelX.textContent = "-π/2";
+			  break;
+			case Math.PI / 2:
+			  labelX.textContent = "π/2";
+			  break;
+			case Math.PI:
+			  labelX.textContent = "π";
+			  break;
+			case Math.PI * 3 / 2:
+			  labelX.textContent = "3π/2";
+			  break;
+			case Math.PI * 2:
+			  labelX.textContent = "2π";
+			  break;
+			default: 
+			  labelX.textContent = vx.toFixed(0);
+		  }
+          gridY.appendChild(labelX);
+        }
+	
+        //Создание осей координат со стрелками
+        //Ось X
+		var axisX = document.getElementById('axisX');
+        
+        var axisXLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        axisXLine.setAttribute('x1', startX * mulX - arrowSpace);
+        axisXLine.setAttribute('y1', 0);
+        axisXLine.setAttribute('x2', endX * mulX + arrowW + arrowSpace);
+        axisXLine.setAttribute('y2', 0);
+		axisXLine.setAttribute('stroke', axisColor);
+        axisX.appendChild(axisXLine);
+
+        var arrowheadX = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        arrowheadX.setAttribute('points', (endX * mulX + arrowSpace) + ',' + -arrowH + ' ' + (endX * mulX + arrowSpace + arrowW) + ',0 ' + (endX * mulX + arrowSpace) + ',' + arrowH);
+		arrowheadX.setAttribute('fill', axisColor);
+        axisX.appendChild(arrowheadX);
+
+        //Ось Y
+        var axisY = document.getElementById('axisY');
+        var axisYLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        axisYLine.setAttribute('x1', 0);
+        axisYLine.setAttribute('y1', -startY * mulY + arrowSpace);
+        axisYLine.setAttribute('x2', 0);
+        axisYLine.setAttribute('y2', -endY * mulY - arrowW - arrowSpace);
+		axisYLine.setAttribute('stroke', axisColor);
+        axisY.appendChild(axisYLine);
+
+        var arrowheadY = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        arrowheadY.setAttribute('points', -arrowH + ',' + -(endY * mulY + arrowSpace) + ' 0,' + -(endY * mulY + arrowSpace + arrowW) + ' ' + arrowH + ',' + -(endY * mulY + arrowSpace));
+        arrowheadY.setAttribute('fill', axisColor);
+        axisY.appendChild(arrowheadY);
+		
+ 		//подписи названия осей
+		
+		//Ось X
+        var labelOX = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  	    labelOX.setAttribute('x', endX * mulX + arrowW + arrowSpace + 11);
+        labelOX.setAttribute('y', 3);
+        labelOX.setAttribute('text-anchor', 'begin');
+        labelOX.setAttribute('font-size', '16');
+		labelOX.setAttribute('stroke', axisColor);
+        labelOX.textContent = "x";
+        axisX.appendChild(labelOX);
+		
+ 		//Ось Y
+        var labelOY = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  	    labelOY.setAttribute('x', -3);
+        labelOY.setAttribute('y', -(endY * mulY + arrowW + arrowSpace + 11));
+        labelOY.setAttribute('text-anchor', 'begin');
+        labelOY.setAttribute('font-size', '16');
+		labelOY.setAttribute('stroke', axisColor);
+        labelOY.textContent = "y";
+        axisY.appendChild(labelOY);
+		
+ 		//подпись функции
+		var func = document.getElementById('func');
+        var labelFunc = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  	    labelFunc.setAttribute('x', (endX - gridStepX) * mulX + 10);
+        labelFunc.setAttribute('y', -(endY - gridStepY * 0.5) * mulY + 5);
+        labelFunc.setAttribute('text-anchor', 'begin');
+        labelFunc.setAttribute('font-size', '18');
+		labelFunc.setAttribute('stroke', funcColor);
+        labelFunc.textContent = "y = sin(x)";
+        func.appendChild(labelFunc);
+      }
+    ]]>
+  </script>
+
+  <!-- координатная сетка -->
+  <g transform="translate(300, 300)">
+    <g id="gridX" stroke="lightblue" stroke-dasharray="1"/>
+    <g id="gridY" stroke="lightblue" stroke-dasharray="1"/>
+  </g>
+
+  <!-- оси координат и функция-->
+  <g transform="translate(300, 300)">
+    <g id="axisX"/>
+    <g id="axisY"/>
+	<g id="func"/>
+  </g>
+  
+  <!-- график функции sin(x) -->
+  <g transform="translate(300, 300)">
+    <polyline id="graph" fill="none" stroke="blue" stroke-width="2"/>
+  </g>
+  
+</svg>
